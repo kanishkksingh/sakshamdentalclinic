@@ -5,7 +5,26 @@ import { MapPin, Clock, Phone, CalendarCheck, ArrowRight, MessageCircle } from '
 export const InfoStrip: React.FC = () => {
   const WHATSAPP_URL = "https://wa.me/919415795878?text=Hi%20I%20would%20like%20to%20book%20an%20appointment%20or%20check-up%20at%20Saksham%20Dental%20Care.";
 
-  const infoItems = [
+  const clinicHours: Array<{
+    day: string;
+    slots: string[];
+    note?: string;
+    isClosed?: boolean;
+  }> = [
+    { day: "Mon, Wed & Fri", slots: ["9:30 AM – 1:00 PM", "5:00 PM – 8:00 PM"] },
+    { day: "Tue, Thu & Sun", slots: ["9:30 AM – 1:00 PM"], note: "(Sun till 1:30 PM)" },
+    { day: "Saturday", slots: ["Closed"], isClosed: true },
+  ];
+
+  const infoItems: Array<{
+    icon: typeof MapPin;
+    title: string;
+    text?: string;
+    subText?: string;
+    hours?: typeof clinicHours;
+    variant: string;
+    link: string | null;
+  }> = [
     {
       icon: MapPin,
       title: "Location",
@@ -17,8 +36,7 @@ export const InfoStrip: React.FC = () => {
     {
       icon: Clock,
       title: "Hours",
-      text: "M-F: 9am–1:30pm & 5pm–8:30pm",
-      subText: "Sunday: Open • Saturday: Closed",
+      hours: clinicHours,
       variant: "blue",
       link: null
     },
@@ -85,12 +103,40 @@ export const InfoStrip: React.FC = () => {
                   <h3 className={`text-[10px] uppercase tracking-wider font-bold mb-1.5 ${isBlue ? 'text-white/80' : 'text-brand-dark/40'}`}>
                     {item.title}
                   </h3>
-                  <p className={`text-[15px] font-bold leading-tight mb-1 ${isBlue ? 'text-white' : 'text-brand-dark'}`}>
-                    {item.text}
-                  </p>
-                  <p className={`text-xs ${isBlue ? 'text-white/70' : 'text-brand-dark/50'}`}>
-                    {item.subText}
-                  </p>
+                  {item.hours ? (
+                    <div className="divide-y divide-white/15 text-xs">
+                      {item.hours.map((entry) => (
+                        <div key={entry.day} className="flex items-start justify-between gap-2 py-1.5 first:pt-0 last:pb-0 leading-snug">
+                          <span className="font-medium text-white/80 shrink-0">{entry.day}</span>
+                          <div className="text-right text-white font-semibold tabular-nums">
+                            {entry.isClosed ? (
+                              <span className="inline-block px-2 py-0.5 rounded-full bg-white/15 text-white/90 text-[11px] font-semibold">
+                                {entry.slots[0]}
+                              </span>
+                            ) : (
+                              <>
+                                {entry.slots.map((slot) => (
+                                  <div key={slot}>{slot}</div>
+                                ))}
+                                {entry.note && (
+                                  <div className="text-[11px] font-normal text-white/75">{entry.note}</div>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <p className={`text-[15px] font-bold leading-tight mb-1 ${isBlue ? 'text-white' : 'text-brand-dark'}`}>
+                        {item.text}
+                      </p>
+                      <p className={`text-xs ${isBlue ? 'text-white/70' : 'text-brand-dark/50'}`}>
+                        {item.subText}
+                      </p>
+                    </>
+                  )}
                 </div>
 
               </motion.div>
